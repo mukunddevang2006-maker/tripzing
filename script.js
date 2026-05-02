@@ -13,7 +13,7 @@ let particles = [];
 let bgWeatherType = 'clear';
 
 function resizeBg() {
-  bgCanvas.width  = window.innerWidth;
+  bgCanvas.width = window.innerWidth;
   bgCanvas.height = window.innerHeight;
 }
 resizeBg();
@@ -133,7 +133,7 @@ function setParticles(type) {
     for (let i = 0; i < 20; i++) particles.push(new Particle('star'));
   } else if (type === 'rainy') {
     for (let i = 0; i < 120; i++) particles.push(new Particle('rain'));
-    for (let i = 0; i < 5;  i++) particles.push(new Particle('cloud'));
+    for (let i = 0; i < 5; i++) particles.push(new Particle('cloud'));
   } else if (type === 'snowy') {
     for (let i = 0; i < 80; i++) particles.push(new Particle('snow'));
     for (let i = 0; i < 5; i++) particles.push(new Particle('cloud'));
@@ -161,7 +161,7 @@ function setUnit(u) {
 }
 
 function toDisp(c) {
-  if (currentUnit === 'F') return Math.round(c * 9/5 + 32);
+  if (currentUnit === 'F') return Math.round(c * 9 / 5 + 32);
   return Math.round(c);
 }
 
@@ -189,7 +189,7 @@ async function gw() {
     </div>`;
 
   try {
-    const geoRes  = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
     const geoData = await geoRes.json();
 
     if (!geoData.results) {
@@ -220,7 +220,7 @@ async function gw() {
         `&timezone=auto`
       );
       aqiData = await aqiRes.json();
-    } catch(_) {}
+    } catch (_) { }
 
     render(data, name, country, aqiData);
 
@@ -231,23 +231,23 @@ async function gw() {
 }
 
 function render(d, name, country, aqiData) {
-  const c  = d.current;
+  const c = d.current;
   const dl = d.daily;
   const hr = d.hourly;
 
-  const today   = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const sunrise = dl.sunrise[0] ? dl.sunrise[0].split('T')[1] : '--';
-  const sunset  = dl.sunset[0]  ? dl.sunset[0].split('T')[1]  : '--';
+  const sunset = dl.sunset[0] ? dl.sunset[0].split('T')[1] : '--';
 
   const uvMax = Math.round(dl.uv_index_max[0] || 0);
-  const rain  = Math.round(dl.precipitation_probability_max[0] || 0);
-  const wind  = Math.round(c.windspeed_10m);
-  const hum   = Math.round(c.relativehumidity_2m);
-  const pres  = Math.round(c.pressure_msl);
+  const rain = Math.round(dl.precipitation_probability_max[0] || 0);
+  const wind = Math.round(c.windspeed_10m);
+  const hum = Math.round(c.relativehumidity_2m);
+  const pres = Math.round(c.pressure_msl);
 
   const dispTemp = toDisp(c.temperature_2m);
   const dispFeel = toDisp(c.apparent_temperature);
-  const sym      = unitSym();
+  const sym = unitSym();
 
   const wcode = c.weathercode;
   if (wcode === 0) setParticles('clear');
@@ -271,11 +271,11 @@ function render(d, name, country, aqiData) {
   const nowHour = new Date().getHours();
   let hrHTML = '';
   for (let i = 0; i < 24; i++) {
-    const idx  = nowHour + i;
+    const idx = nowHour + i;
     const hour = idx % 24;
     const temp = hr.temperature_2m[idx] != null ? toDisp(hr.temperature_2m[idx]) : '--';
-    const wc   = hr.weathercode[idx] || 0;
-    const lbl  = i === 0 ? 'Now' : `${String(hour).padStart(2,'0')}:00`;
+    const wc = hr.weathercode[idx] || 0;
+    const lbl = i === 0 ? 'Now' : `${String(hour).padStart(2, '0')}:00`;
     hrHTML += `
       <div class="hc glass" style="animation-delay:${i * 0.03}s">
         <div class="hc-time">${lbl}</div>
@@ -286,21 +286,21 @@ function render(d, name, country, aqiData) {
 
   const uvColor = uvMax <= 2 ? '#4ade80' : uvMax <= 5 ? '#facc15' : uvMax <= 7 ? '#fb923c' : '#f87171';
   const uvLabel = uvMax <= 2 ? 'Low' : uvMax <= 5 ? 'Moderate' : uvMax <= 7 ? 'High' : 'Very High';
-  const uvPct   = Math.min(100, Math.round((uvMax / 12) * 100));
+  const uvPct = Math.min(100, Math.round((uvMax / 12) * 100));
 
   const humLabel = hum < 30 ? 'Dry' : hum < 60 ? 'Comfortable' : 'Humid';
 
   let aqiHTML = '';
   if (aqiData && aqiData.current) {
-    const aqi      = Math.round(aqiData.current.us_aqi || 0);
-    const aqiPct   = Math.min(100, (aqi / 500) * 100);
+    const aqi = Math.round(aqiData.current.us_aqi || 0);
+    const aqiPct = Math.min(100, (aqi / 500) * 100);
     const aqiColor = aqi <= 50 ? '#4ade80' : aqi <= 100 ? '#facc15' : aqi <= 150 ? '#fb923c' : aqi <= 200 ? '#f87171' : '#c084fc';
     const aqiLabel = aqi <= 50 ? 'Good' : aqi <= 100 ? 'Moderate' : aqi <= 150 ? 'Unhealthy for Sensitive' : aqi <= 200 ? 'Unhealthy' : 'Very Unhealthy';
-    const pm25  = (aqiData.current.pm2_5  || 0).toFixed(1);
-    const pm10  = (aqiData.current.pm10   || 0).toFixed(1);
-    const co    = (aqiData.current.carbon_monoxide || 0).toFixed(0);
-    const no2   = (aqiData.current.nitrogen_dioxide || 0).toFixed(1);
-    const o3    = (aqiData.current.ozone  || 0).toFixed(1);
+    const pm25 = (aqiData.current.pm2_5 || 0).toFixed(1);
+    const pm10 = (aqiData.current.pm10 || 0).toFixed(1);
+    const co = (aqiData.current.carbon_monoxide || 0).toFixed(0);
+    const no2 = (aqiData.current.nitrogen_dioxide || 0).toFixed(1);
+    const o3 = (aqiData.current.ozone || 0).toFixed(1);
 
     aqiHTML = `
       <div class="aqi-card glass anim-up delay-5">
@@ -538,9 +538,9 @@ function render(d, name, country, aqiData) {
     </div>`;
 
   setTimeout(() => {
-    const uvBar  = document.getElementById('uv-bar');
+    const uvBar = document.getElementById('uv-bar');
     const humBar = document.getElementById('hum-bar');
-    if (uvBar)  uvBar.style.width  = uvPct + '%';
+    if (uvBar) uvBar.style.width = uvPct + '%';
     if (humBar) humBar.style.width = hum + '%';
   }, 400);
 
@@ -605,7 +605,7 @@ function generateRadarBlips(rainChance, wcode) {
   const colors = ['rgba(96,165,250,', 'rgba(56,189,248,', 'rgba(99,102,241,'];
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const dist  = Math.random() * 40 + 10;
+    const dist = Math.random() * 40 + 10;
     const x = 50 + Math.cos(angle) * dist;
     const y = 50 + Math.sin(angle) * dist;
     const size = Math.random() * 8 + 4;
@@ -625,9 +625,9 @@ function generateRadarBlips(rainChance, wcode) {
 function renderChart(dl) {
   if (chart) chart.destroy();
   const ctx = document.getElementById('wc').getContext('2d');
-  const labels   = dl.time.slice(0, 7).map((day, i) => i === 0 ? 'Today' : new Date(day).toLocaleDateString('en-US', { weekday: 'short' }));
-  const hiTemps  = dl.temperature_2m_max.slice(0, 7).map(v => toDisp(v));
-  const loTemps  = dl.temperature_2m_min.slice(0, 7).map(v => toDisp(v));
+  const labels = dl.time.slice(0, 7).map((day, i) => i === 0 ? 'Today' : new Date(day).toLocaleDateString('en-US', { weekday: 'short' }));
+  const hiTemps = dl.temperature_2m_max.slice(0, 7).map(v => toDisp(v));
+  const loTemps = dl.temperature_2m_min.slice(0, 7).map(v => toDisp(v));
 
   chart = new Chart(ctx, {
     type: 'line',
@@ -680,12 +680,12 @@ function renderFeelsChart(hr, nowHour) {
   const ctx = document.getElementById('fc-chart').getContext('2d');
   const labels = [];
   const actual = [];
-  const feels  = [];
+  const feels = [];
 
   for (let i = 0; i < 24; i++) {
-    const idx  = nowHour + i;
+    const idx = nowHour + i;
     const hour = idx % 24;
-    labels.push(i === 0 ? 'Now' : `${String(hour).padStart(2,'0')}:00`);
+    labels.push(i === 0 ? 'Now' : `${String(hour).padStart(2, '0')}:00`);
     actual.push(hr.temperature_2m[idx] != null ? toDisp(hr.temperature_2m[idx]) : null);
     feels.push(hr.apparent_temperature[idx] != null ? toDisp(hr.apparent_temperature[idx]) : null);
   }
@@ -727,12 +727,12 @@ function renderFeelsChart(hr, nowHour) {
       scales: {
         x: {
           ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 10 }, maxTicksLimit: 8 },
-          grid:  { display: false },
+          grid: { display: false },
           border: { display: false }
         },
         y: {
           ticks: { color: 'rgba(255,255,255,0.35)', font: { size: 10 }, callback: v => v + '°' },
-          grid:  { color: 'rgba(255,255,255,0.04)' },
+          grid: { color: 'rgba(255,255,255,0.04)' },
           border: { display: false }
         }
       }
@@ -745,10 +745,14 @@ function openGlobe(lat, lon, cityName) {
   modal.classList.remove('hidden');
   document.getElementById('globe-info').textContent = `📍 ${cityName} — ${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E`;
 
+  // Clean up any existing globe resources before initializing
   if (globeAnimId) cancelAnimationFrame(globeAnimId);
-  if (globeRenderer) { globeRenderer.dispose(); globeRenderer = null; }
+  if (globeRenderer) {
+    disposeGlobeResources();
+  }
   globeInitialized = false;
 
+  // Initialize globe only when modal is opened (Requirement 10.2)
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       initGlobe(lat, lon);
@@ -759,22 +763,86 @@ function openGlobe(lat, lon, cityName) {
 
 function closeGlobe() {
   document.getElementById('globe-modal').classList.add('hidden');
-  if (globeAnimId) { cancelAnimationFrame(globeAnimId); globeAnimId = null; }
+
+  // Properly dispose of Three.js resources to prevent memory leaks (Requirement 10.3)
+  if (globeAnimId) {
+    cancelAnimationFrame(globeAnimId);
+    globeAnimId = null;
+  }
+
+  disposeGlobeResources();
+  globeInitialized = false;
+}
+
+function disposeGlobeResources() {
+  // Dispose of all Three.js resources to prevent memory leaks
+  if (globeScene) {
+    // Dispose of all meshes, geometries, and materials in the scene
+    globeScene.traverse((object) => {
+      if (object.geometry) {
+        object.geometry.dispose();
+      }
+      if (object.material) {
+        if (Array.isArray(object.material)) {
+          object.material.forEach(material => material.dispose());
+        } else {
+          object.material.dispose();
+        }
+      }
+    });
+
+    // Clear the scene
+    while (globeScene.children.length > 0) {
+      globeScene.remove(globeScene.children[0]);
+    }
+    globeScene = null;
+  }
+
+  if (globeRenderer) {
+    globeRenderer.dispose();
+    globeRenderer = null;
+  }
+
+  globeCamera = null;
+  globeGlobe = null;
 }
 
 function initGlobe(lat, lon) {
   const canvas = document.getElementById('globe-canvas');
 
+  // Check if canvas element exists (Requirement 14.2)
+  if (!canvas) {
+    console.error('Globe canvas element not found');
+    document.getElementById('globe-info').textContent = '⚠️ Unable to initialize 3D globe';
+    return;
+  }
+
   const rect = canvas.getBoundingClientRect();
-  const W = Math.round(rect.width)  || 460;
+  const W = Math.round(rect.width) || 460;
   const H = Math.round(rect.height) || 340;
-  canvas.width  = W;
+  canvas.width = W;
   canvas.height = H;
 
+  // WebGL support detection (Requirement 14.1)
   try {
+    // Check if WebGL is available
+    const testCanvas = document.createElement('canvas');
+    const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+    if (!gl) {
+      throw new Error('WebGL not available');
+    }
+
     globeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch(e) {
-    document.getElementById('globe-info').textContent = '⚠️ WebGL not supported in your browser.';
+  } catch (e) {
+    console.error('WebGL initialization failed:', e);
+    document.getElementById('globe-info').textContent = '⚠️ WebGL not supported in your browser';
+    return;
+  }
+
+  // Verify renderer was created successfully (Requirement 14.2)
+  if (!globeRenderer) {
+    console.error('Failed to create WebGL renderer');
+    document.getElementById('globe-info').textContent = '⚠️ Unable to initialize 3D globe';
     return;
   }
 
@@ -782,7 +850,7 @@ function initGlobe(lat, lon) {
   globeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   globeRenderer.setClearColor(0x000000, 0);
 
-  globeScene  = new THREE.Scene();
+  globeScene = new THREE.Scene();
   globeCamera = new THREE.PerspectiveCamera(45, W / H, 0.1, 1000);
   globeCamera.position.set(0, 0, 2.8);
   globeCamera.lookAt(0, 0, 0);
@@ -795,13 +863,43 @@ function initGlobe(lat, lon) {
   backLight.position.set(-4, -2, -3);
   globeScene.add(backLight);
 
-  const geo = new THREE.SphereGeometry(1, 64, 64);
+  // Task 2.1: Earth sphere geometry with optimal polygon count (Requirement 8.4)
+  // Using 48 segments for performance/quality balance (within 32-64 range)
+  const geo = new THREE.SphereGeometry(1, 48, 48);
+
+  // Task 2.2: Continent rendering system using texture mapping (Requirements 12.1, 12.2, 12.3)
+  // Load Earth texture map with minimum 2048×1024 resolution (Requirement 12.2)
+  const textureLoader = new THREE.TextureLoader();
+
+  // Using NASA Blue Marble Earth texture (2048×1024 resolution)
+  // This texture shows continents with accurate geographic positioning (Requirement 12.5)
+  const earthTexture = textureLoader.load(
+    'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_atmos_2048.jpg',
+    // Success callback - texture loaded successfully
+    function (texture) {
+      console.log('Earth texture loaded successfully');
+    },
+    // Progress callback
+    undefined,
+    // Error callback - fallback to solid color sphere (Requirement 14.3)
+    function (error) {
+      console.error('Failed to load Earth texture, using fallback colors:', error);
+      // Fallback: Update material to use solid colors with grid lines (already present)
+      globeGlobe.material.color.setHex(0x0a1929);  // Ocean blue
+      globeGlobe.material.needsUpdate = true;
+    }
+  );
+
+  // Task 2.2: Apply texture to sphere using UV mapping (Requirement 12.3)
+  // Phong material with texture map and specular highlights
   const mat = new THREE.MeshPhongMaterial({
-    color:     0x1a3a6e,
-    emissive:  0x061428,
-    specular:  0x5599ff,
-    shininess: 40,
+    map: earthTexture,  // Earth texture with continents (Requirement 12.1, 12.3)
+    color: 0xffffff,      // White base color to show texture accurately
+    emissive: 0x020508,      // Subtle emissive glow
+    specular: 0x5599ff,      // Specular highlights for ocean reflections (Requirement 13.3)
+    shininess: 40,            // Smooth shading for depth perception (Requirement 1.5)
   });
+
   globeGlobe = new THREE.Mesh(geo, mat);
   globeScene.add(globeGlobe);
 
@@ -813,8 +911,8 @@ function initGlobe(lat, lon) {
       const theta = (i / 64) * Math.PI * 2;
       points.push(new THREE.Vector3(
         -Math.sin(phi) * Math.cos(theta),
-         Math.cos(phi),
-         Math.sin(phi) * Math.sin(theta)
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(theta)
       ));
     }
     globeScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMat));
@@ -826,18 +924,22 @@ function initGlobe(lat, lon) {
       const phi = (i / 64) * Math.PI;
       points.push(new THREE.Vector3(
         -Math.sin(phi) * Math.cos(theta),
-         Math.cos(phi),
-         Math.sin(phi) * Math.sin(theta)
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(theta)
       ));
     }
     globeScene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMat));
   }
 
+  // Task 2.3: Atmospheric glow effect (Requirements 1.4, 13.4, 13.5, 13.6)
+  // Create transparent sphere at radius 1.08 (within 1.05-1.1x Earth radius range)
+  // Blue glow material (hex #2266ff) with opacity 0.15 (within 0.1-0.2 range)
+  // BackSide rendering creates rim light effect around globe perimeter
   const atmoMat = new THREE.MeshBasicMaterial({
-    color: 0x2266ff,
-    side: THREE.BackSide,
+    color: 0x2266ff,      // Blue atmospheric glow (Requirement 13.5)
+    side: THREE.BackSide, // Rim light effect (Requirement 13.6)
     transparent: true,
-    opacity: 0.15
+    opacity: 0.15         // Subtle glow opacity (Requirement 13.5)
   });
   globeScene.add(new THREE.Mesh(new THREE.SphereGeometry(1.08, 32, 32), atmoMat));
 
@@ -851,59 +953,294 @@ function initGlobe(lat, lon) {
 
   addCityDot(lat, lon);
 
+  // Task 7: Implement user rotation controls (Requirements 2.1, 2.2, 2.3, 2.4)
+  // Task 8: Implement zoom controls (Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6)
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  let rotationVelocity = { x: 0, y: 0 };
+  let autoRotate = true;
+
+  // Mouse drag rotation handler (Task 7.1, 7.4)
+  canvas.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    autoRotate = false;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+      const deltaX = e.clientX - previousMousePosition.x;
+      const deltaY = e.clientY - previousMousePosition.y;
+
+      // Apply rotation (Task 7.1: horizontal and vertical rotation)
+      globeGlobe.rotation.y += deltaX * 0.005;
+      globeGlobe.rotation.x += deltaY * 0.005;
+
+      // Constrain vertical rotation (Task 7.2: latitude limits -85° to +85°)
+      globeGlobe.rotation.x = Math.max(-1.48, Math.min(1.48, globeGlobe.rotation.x));
+
+      // Track velocity for inertia (Task 7.3)
+      rotationVelocity = { x: deltaY * 0.005, y: deltaX * 0.005 };
+
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+    }
+  });
+
+  canvas.addEventListener('mouseup', () => {
+    isDragging = false;
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    isDragging = false;
+  });
+
+  // Touch support for mobile (Task 7.4)
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      autoRotate = false;
+      previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      e.preventDefault();
+    }
+  });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (isDragging && e.touches.length === 1) {
+      const deltaX = e.touches[0].clientX - previousMousePosition.x;
+      const deltaY = e.touches[0].clientY - previousMousePosition.y;
+
+      globeGlobe.rotation.y += deltaX * 0.005;
+      globeGlobe.rotation.x += deltaY * 0.005;
+      globeGlobe.rotation.x = Math.max(-1.48, Math.min(1.48, globeGlobe.rotation.x));
+
+      rotationVelocity = { x: deltaY * 0.005, y: deltaX * 0.005 };
+      previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      e.preventDefault();
+    }
+  });
+
+  canvas.addEventListener('touchend', () => {
+    isDragging = false;
+  });
+
+  // Mouse wheel zoom handler (Task 8.1, 8.2)
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const zoomSpeed = 0.1;
+    const delta = e.deltaY > 0 ? zoomSpeed : -zoomSpeed;
+
+    // Apply zoom with constraints (Task 8.2: 1.5 to 5.0 units)
+    globeCamera.position.z += delta;
+    globeCamera.position.z = Math.max(1.5, Math.min(5.0, globeCamera.position.z));
+  });
+
+  // Pinch-to-zoom for touch devices (Task 8.3)
+  let initialPinchDistance = 0;
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      initialPinchDistance = Math.sqrt(dx * dx + dy * dy);
+    }
+  });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      const delta = (initialPinchDistance - distance) * 0.01;
+      globeCamera.position.z += delta;
+      globeCamera.position.z = Math.max(1.5, Math.min(5.0, globeCamera.position.z));
+
+      initialPinchDistance = distance;
+      e.preventDefault();
+    }
+  });
+
+  // Responsive canvas resizing (Task 12.2)
+  window.addEventListener('resize', () => {
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.round(rect.width) || 460;
+    const H = Math.round(rect.height) || 340;
+    canvas.width = W;
+    canvas.height = H;
+    globeRenderer.setSize(W, H, false);
+    globeCamera.aspect = W / H;
+    globeCamera.updateProjectionMatrix();
+  });
+
   function animGlobe() {
     globeAnimId = requestAnimationFrame(animGlobe);
-    globeGlobe.rotation.y += 0.004;
+
+    // Apply auto-rotation or inertia (Task 7.3)
+    if (autoRotate) {
+      globeGlobe.rotation.y += 0.004;
+    } else if (!isDragging) {
+      // Apply inertia
+      globeGlobe.rotation.y += rotationVelocity.y;
+      globeGlobe.rotation.x += rotationVelocity.x;
+      globeGlobe.rotation.x = Math.max(-1.48, Math.min(1.48, globeGlobe.rotation.x));
+
+      // Gradually decrease velocity
+      rotationVelocity.x *= 0.95;
+      rotationVelocity.y *= 0.95;
+
+      // Stop inertia when velocity is very small
+      if (Math.abs(rotationVelocity.x) < 0.001 && Math.abs(rotationVelocity.y) < 0.001) {
+        rotationVelocity = { x: 0, y: 0 };
+      }
+    }
+
+    // Task 6: Implement marker pulse animation (Requirements 7.1, 7.2, 7.3, 7.4)
+    if (globeMarkerCore && globeMarkerHalo) {
+      // Increment pulse time (Requirement 7.2: 1500-2000ms cycle)
+      markerPulseTime += 16.67; // ~60fps
+      const pulseCycle = 1750; // 1750ms cycle duration
+
+      // Calculate pulse scale using sine wave (Requirement 7.3: ease-in-out easing)
+      const pulsePhase = (markerPulseTime % pulseCycle) / pulseCycle;
+      const pulseValue = Math.sin(pulsePhase * Math.PI * 2) * 0.5 + 0.5; // 0 to 1
+      const scale = 1.0 + (pulseValue * 0.2); // Scale between 100% and 120% (Requirement 7.1)
+
+      // Apply pulse animation to both core and halo (Requirement 7.4: maintain during rotation)
+      globeMarkerCore.scale.set(scale, scale, scale);
+      globeMarkerHalo.scale.set(scale, scale, scale);
+    }
+
+    // Task 4.4: Implement marker visibility management (Requirements 5.6, 5.7)
+    // Update marker opacity based on visibility (visible vs far hemisphere)
+    if (globeMarkerCore && globeMarkerHalo) {
+      // Calculate marker position relative to camera
+      const markerWorldPos = new THREE.Vector3();
+      globeMarkerCore.getWorldPosition(markerWorldPos);
+
+      // Get camera direction
+      const cameraDir = new THREE.Vector3();
+      globeCamera.getWorldDirection(cameraDir);
+
+      // Calculate dot product to determine if marker is on visible hemisphere
+      const markerDir = markerWorldPos.clone().normalize();
+      const dotProduct = markerDir.dot(cameraDir);
+
+      // Set opacity based on visibility (Requirement 5.6, 5.7)
+      if (dotProduct > 0) {
+        // Visible hemisphere - full opacity (Requirement 5.6)
+        globeMarkerCore.material.opacity = 1.0;
+        globeMarkerCore.material.transparent = false;
+        globeMarkerHalo.material.opacity = 0.4;
+      } else {
+        // Far hemisphere - reduced opacity (Requirement 5.7)
+        globeMarkerCore.material.opacity = 0.4;
+        globeMarkerCore.material.transparent = true;
+        globeMarkerHalo.material.opacity = 0.2;
+      }
+    }
+
     globeRenderer.render(globeScene, globeCamera);
   }
   animGlobe();
 }
 
-function addCityDot(lat, lon) {
-  const phi   = (90 - lat)  * (Math.PI / 180);
+/**
+ * Convert geographic coordinates (latitude, longitude) to 3D Cartesian coordinates
+ * using spherical coordinate formulas.
+ * 
+ * Task 4.1: Accurate coordinate conversion function
+ * **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.5, 11.6**
+ * 
+ * Formulas:
+ * - φ (phi) = (90 - latitude) × π/180
+ * - θ (theta) = (longitude + 180) × π/180
+ * - x = r × sin(φ) × cos(θ)
+ * - y = r × cos(φ)
+ * - z = -r × sin(φ) × sin(θ)
+ * 
+ * @param {number} lat - Latitude in degrees (-90 to 90)
+ * @param {number} lon - Longitude in degrees (-180 to 180)
+ * @param {number} r - Radius of the sphere (default: 1.0)
+ * @returns {{x: number, y: number, z: number}} 3D Cartesian coordinates
+ */
+function latLonToCartesian(lat, lon, r = 1.0) {
+  // Convert latitude to phi (vertical angle from top pole)
+  const phi = (90 - lat) * (Math.PI / 180);
+
+  // Convert longitude to theta (horizontal angle)
+  // Adjusted to exactly match Three.js SphereGeometry texture mapping
   const theta = (lon + 180) * (Math.PI / 180);
-  const r = 1.04;
 
-  const x =  r * Math.sin(phi) * Math.cos(theta);
-  const y =  r * Math.cos(phi);
-  const z = -r * Math.sin(phi) * Math.sin(theta);
+  // Apply spherical-to-Cartesian conversion formulas matching Three.js mapping
+  const x = -(r * Math.sin(phi) * Math.cos(theta));
+  const y = r * Math.cos(phi);
+  const z = r * Math.sin(phi) * Math.sin(theta);
 
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), dotMat);
-  dot.position.set(x, y, z);
-  globeScene.add(dot);
+  return { x, y, z };
+}
 
-  const haloMat = new THREE.MeshBasicMaterial({ color: 0xff6666, transparent: true, opacity: 0.35 });
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), haloMat);
-  halo.position.set(x, y, z);
-  globeScene.add(halo);
+// Global marker references for cleanup and animation
+let globeMarkerCore = null;
+let globeMarkerHalo = null;
+let markerPulseTime = 0; // Track pulse animation time
 
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xff4444, side: THREE.DoubleSide, transparent: true, opacity: 0.6 });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.04, 0.065, 32), ringMat);
-  ring.position.set(x, y, z);
-  ring.lookAt(new THREE.Vector3(x * 2, y * 2, z * 2));
-  globeScene.add(ring);
+function addCityDot(lat, lon) {
+  // Remove previous markers if they exist
+  if (globeMarkerCore) {
+    globeGlobe.remove(globeMarkerCore);
+    globeMarkerCore.geometry.dispose();
+    globeMarkerCore.material.dispose();
+  }
+  if (globeMarkerHalo) {
+    globeGlobe.remove(globeMarkerHalo);
+    globeMarkerHalo.geometry.dispose();
+    globeMarkerHalo.material.dispose();
+  }
+
+  // Reset pulse animation time
+  markerPulseTime = 0;
+
+  // Task 4.3: Implement location marker rendering (Requirements 5.1, 5.2, 5.3, 5.4, 5.5)
+  // Use coordinate conversion function with marker offset radius (Requirement 5.2)
+  const { x, y, z } = latLonToCartesian(lat, lon, 1.02);
+
+  // Create glowing red dot at exact lat/lng coordinates (Requirement 5.1, 5.2)
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0xff3333 }); // Red color (Requirement 5.2)
+  globeMarkerCore = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), dotMat);
+  globeMarkerCore.position.set(x, y, z);
+  globeMarkerCore.userData.baseScale = 1.0; // Store base scale for pulse animation
+  globeGlobe.add(globeMarkerCore); // Add to globe so it rotates with it
+
+  // Add halo effect with radius 1.5-2x marker core size (Requirement 5.5)
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xff6666,
+    transparent: true,
+    opacity: 0.4
+  });
+  globeMarkerHalo = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 16), haloMat); // ~1.8x core size
+  globeMarkerHalo.position.set(x, y, z);
+  globeMarkerHalo.userData.baseScale = 1.0; // Store base scale for pulse animation
+  globeGlobe.add(globeMarkerHalo); // Add to globe so it rotates with it
 }
 
 function getCondition(code) {
-  if (code === 0)  return 'Clear Sky';
-  if (code <= 3)   return 'Partly Cloudy';
-  if (code <= 48)  return 'Foggy';
-  if (code <= 67)  return 'Rainy';
-  if (code <= 77)  return 'Snowy';
-  if (code <= 82)  return 'Rain Showers';
+  if (code === 0) return 'Clear Sky';
+  if (code <= 3) return 'Partly Cloudy';
+  if (code <= 48) return 'Foggy';
+  if (code <= 67) return 'Rainy';
+  if (code <= 77) return 'Snowy';
+  if (code <= 82) return 'Rain Showers';
   return 'Thunderstorm';
 }
 
 function getIcon(code) {
-  if (code === 0)  return 'https://cdn-icons-png.flaticon.com/512/869/869869.png';
-  if (code <= 3)   return 'https://cdn-icons-png.flaticon.com/512/1163/1163661.png';
-  if (code <= 67)  return 'https://cdn-icons-png.flaticon.com/512/414/414974.png';
-  if (code <= 77)  return 'https://cdn-icons-png.flaticon.com/512/642/642102.png';
+  if (code === 0) return 'https://cdn-icons-png.flaticon.com/512/869/869869.png';
+  if (code <= 3) return 'https://cdn-icons-png.flaticon.com/512/1163/1163661.png';
+  if (code <= 67) return 'https://cdn-icons-png.flaticon.com/512/414/414974.png';
+  if (code <= 77) return 'https://cdn-icons-png.flaticon.com/512/642/642102.png';
   return 'https://cdn-icons-png.flaticon.com/512/1146/1146869.png';
 }
 
 function getWindDir(deg) {
-  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   return dirs[Math.round(deg / 45) % 8];
 }
